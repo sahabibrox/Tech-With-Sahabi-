@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Tech With Sahabi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        .sidebar {
+            transition: all 0.3s ease;
+        }
+        .mobile-sidebar {
+            transform: translateX(-100%);
+        }
+        .mobile-sidebar.open {
+            transform: translateX(0);
+        }
+        .active-tab {
+            background-color: #3b82f6;
+            color: white;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .fade-in { animation: fadeIn 0.5s ease-out forwards; }
+        .overlay {
+            background-color: rgba(0, 0, 0, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- Mobile Header -->
+    <div class="lg:hidden bg-gray-800 text-white p-4 flex justify-between items-center">
+        <button id="mobile-menu-btn" class="text-white">
+            <i class="fas fa-bars text-xl"></i>
+        </button>
+        <h1 class="text-xl font-bold">Tech With Sahabi</h1>
+        <div class="w-8"></div> <!-- Spacer for balance -->
+    </div>
+
+    <div class="flex h-screen">
+        <!-- Sidebar for Desktop -->
+        <div class="sidebar bg-gray-800 text-white w-64 flex-shrink-0 hidden lg:flex flex-col">
+            <div class="p-4">
+                <h1 class="text-xl font-bold">Tech With Sahabi</h1>
+                <p class="text-sm text-gray-400">Admin Panel</p>
+            </div>
+            <nav class="mt-6 flex-1">
+                <a href="#" class="tab-btn block py-3 px-4 active-tab" data-tab="dashboard">
+                    <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                </a>
+                <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="slides">
+                    <i class="fas fa-images mr-2"></i>Slider Management
+                </a>
+                <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="files">
+                    <i class="fas fa-file-alt mr-2"></i>File Management
+                </a>
+                <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="ads">
+                    <i class="fas fa-ad mr-2"></i>Ad Management
+                </a>
+                <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="settings">
+                    <i class="fas fa-cog mr-2"></i>Settings
+                </a>
+            </nav>
+            <div class="p-4 border-t border-gray-700">
+                <button id="logout-btn" class="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg flex items-center justify-center">
+                    <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Sidebar -->
+        <div id="mobile-sidebar" class="mobile-sidebar fixed inset-0 z-40 lg:hidden">
+            <div class="fixed inset-0 overlay" id="mobile-sidebar-overlay"></div>
+            <div class="relative bg-gray-800 text-white w-64 h-full overflow-y-auto">
+                <div class="p-4 flex justify-between items-center border-b border-gray-700">
+                    <h1 class="text-xl font-bold">Tech With Sahabi</h1>
+                    <button id="close-mobile-menu" class="text-white">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                <nav class="mt-6">
+                    <a href="#" class="tab-btn block py-3 px-4 active-tab" data-tab="dashboard">
+                        <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                    </a>
+                    <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="slides">
+                        <i class="fas fa-images mr-2"></i>Slider Management
+                    </a>
+                    <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="files">
+                        <i class="fas fa-file-alt mr-2"></i>File Management
+                    </a>
+                    <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="ads">
+                        <i class="fas fa-ad mr-2"></i>Ad Management
+                    </a>
+                    <a href="#" class="tab-btn block py-3 px-4 hover:bg-gray-700" data-tab="settings">
+                        <i class="fas fa-cog mr-2"></i>Settings
+                    </a>
+                </nav>
+                <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700">
+                    <button id="mobile-logout-btn" class="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="flex-1 overflow-auto">
+            <!-- Header -->
+            <header class="bg-white shadow">
+                <div class="flex justify-between items-center px-4 py-3 lg:px-6 lg:py-4">
+                    <h2 id="page-title" class="text-xl lg:text-2xl font-bold text-gray-800">Dashboard</h2>
+                    <div class="flex items-center space-x-2 lg:space-x-4">
+                        <button id="preview-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 lg:px-4 lg:py-2 rounded-lg text-sm lg:text-base">
+                            <i class="fas fa-eye mr-1 lg:mr-2"></i>
+                            <span class="hidden sm:inline">Preview Site</span>
+                        </button>
+                        <button id="desktop-logout-btn" class="bg-red-500 hover:bg-red-600 text-white px-3 py-2 lg:px-4 lg:py-2 rounded-lg text-sm lg:text-base hidden lg:flex items-center">
+                            <i class="fas fa-sign-out-alt mr-1 lg:mr-2"></i>
+                            <span class="hidden sm:inline">Logout</span>
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="p-4 lg:p-6">
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content fade-in">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
+                        <div class="bg-white p-4 lg:p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-2 lg:p-3 rounded-full bg-blue-100 text-blue-500 mr-3 lg:mr-4">
+                                    <i class="fas fa-images text-lg lg:text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs lg:text-sm text-gray-500">Total Slides</p>
+                                    <h3 id="total-slides" class="text-xl lg:text-2xl font-bold">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 lg:p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-2 lg:p-3 rounded-full bg-green-100 text-green-500 mr-3 lg:mr-4">
+                                    <i class="fas fa-file-alt text-lg lg:text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs lg:text-sm text-gray-500">Total Files</p>
+                                    <h3 id="total-files" class="text-xl lg:text-2xl font-bold">0</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="bg-white p-4 lg:p-6 rounded-lg shadow">
+                            <div class="flex items-center">
+                                <div class="p-2 lg:p-3 rounded-full bg-purple-100 text-purple-500 mr-3 lg:mr-4">
+                                    <i class="fas fa-ad text-lg lg:text-xl"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs lg:text-sm text-gray-500">Ad Slots</p>
+                                    <h3 class="text-xl lg:text-2xl font-bold">3</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 lg:p-6 rounded-lg shadow">
+                        <h3 class="text-lg lg:text-xl font-bold mb-4">Recent Activity</h3>
+                        <div id="recent-activity" class="space-y-3 lg:space-y-4">
+                            <!-- Activity items will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slides Management Tab -->
+                <div id="slides" class="tab-content hidden fade-in">
+                    <div class="bg-white p-4 lg:p-6 rounded-lg shadow mb-6">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-2">
+                            <h3 class="text-lg lg:text-xl font-bold">Manage Slides</h3>
+                            <button id="add-slide-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 lg:px-4 lg:py-2 rounded-lg text-sm lg:text-base w-full sm:w-auto">
+                                <i class="fas fa-plus mr-1 lg:mr-2"></i>Add New Slide
+                            </button>
+                        </div>
+                        <div id="slides-list" class="space-y-3 lg:space-y-4">
+                            <!-- Slides will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Files Management Tab -->
+                <div id="files" class="tab-content hidden fade-in">
+                    <div class="bg-white p-4 lg:p-6 rounded-lg shadow mb-6">
+                        <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-4 gap-2">
+                            <h3 class="text-lg lg:text-xl font-bold">Manage Files</h3>
+                            <button id="add-file-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-3 py-2 lg:px-4 lg:py-2 rounded-lg text-sm lg:text-base w-full sm:w-auto">
+                                <i class="fas fa-plus mr-1 lg:mr-2"></i>Add New File
+                            </button>
+                        </div>
+                        <div id="files-list" class="space-y-3 lg:space-y-4">
+                            <!-- Files will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ad Management Tab -->
+                <div id="ads" class="tab-content hidden fade-in">
+                    <div class="bg-white p-4 lg:p-6 rounded-lg shadow mb-6">
+                        <h3 class="text-lg lg:text-xl font-bold mb-4">Ad Management</h3>
+                        <div class="space-y-4 lg:space-y-6">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Ad Slot 1</label>
+                                <textarea id="ad-slot-1" class="w-full h-24 lg:h-32 p-3 border border-gray-300 rounded-lg text-sm lg:text-base" placeholder="Paste your ad code here"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Ad Slot 2</label>
+                                <textarea id="ad-slot-2" class="w-full h-24 lg:h-32 p-3 border border-gray-300 rounded-lg text-sm lg:text-base" placeholder="Paste your ad code here"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Ad Slot 3</label>
+                                <textarea id="ad-slot-3" class="w-full h-24 lg:h-32 p-3 border border-gray-300 rounded-lg text-sm lg:text-base" placeholder="Paste your ad code here"></textarea>
+                            </div>
+                            <button id="save-ads-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full sm:w-auto">
+                                <i class="fas fa-save mr-2"></i>Save Ad Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Settings Tab -->
+                <div id="settings" class="tab-content hidden fade-in">
+                    <div class="bg-white p-4 lg:p-6 rounded-lg shadow mb-6">
+                        <h3 class="text-lg lg:text-xl font-bold mb-4">General Settings</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-2">Timer Duration (seconds)</label>
+                                <input type="number" id="timer-duration" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" min="5" max="60" value="10">
+                            </div>
+                            <button id="save-settings-btn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full sm:w-auto">
+                                <i class="fas fa-save mr-2"></i>Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add/Edit Slide Modal -->
+    <div id="slide-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white p-4 lg:p-6 rounded-lg w-full max-w-md max-h-screen overflow-y-auto">
+            <h3 id="slide-modal-title" class="text-lg lg:text-xl font-bold mb-4">Add New Slide</h3>
+            <form id="slide-form">
+                <input type="hidden" id="slide-id">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Image URL</label>
+                    <input type="text" id="slide-image-url" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" required>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Link URL (optional)</label>
+                    <input type="text" id="slide-link-url" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base">
+                </div>
+                <div class="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2">
+                    <button type="button" id="cancel-slide-btn" class="px-4 py-2 border border-gray-300 rounded-lg w-full sm:w-auto">Cancel</button>
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full sm:w-auto">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit File Modal -->
+    <div id="file-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white p-4 lg:p-6 rounded-lg w-full max-w-2xl max-h-screen overflow-y-auto">
+            <h3 id="file-modal-title" class="text-lg lg:text-xl font-bold mb-4">Add New File</h3>
+            <form id="file-form">
+                <input type="hidden" id="file-id">
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Title</label>
+                        <input type="text" id="file-title" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Category</label>
+                        <input type="text" id="file-category" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                    <textarea id="file-description" class="w-full h-24 p-3 border border-gray-300 rounded-lg text-sm lg:text-base" required></textarea>
+                </div>
+                <div class="grid grid-cols-1 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Thumbnail URL</label>
+                        <input type="text" id="file-thumbnail" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" required>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Download URL</label>
+                        <input type="text" id="file-download-url" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" required>
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Required Ads</label>
+                    <input type="number" id="file-required-ads" class="w-full p-3 border border-gray-300 rounded-lg text-sm lg:text-base" min="1" max="50" value="10">
+                </div>
+                <div class="flex flex-col sm:flex-row justify-end space-y-2 sm:space-y-0 sm:space-x-2">
+                    <button type="button" id="cancel-file-btn" class="px-4 py-2 border border-gray-300 rounded-lg w-full sm:w-auto">Cancel</button>
+                    <button type="submit" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg w-full sm:w-auto">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-gray-900 text-white py-3 px-5 rounded-lg shadow-2xl opacity-0 transform translate-y-10 transition-all duration-500 max-w-xs lg:max-w-md z-50">
+        <p id="toast-message" class="text-sm lg:text-base"></p>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import { 
+            getFirestore, 
+            collection, 
+            getDocs, 
+            addDoc, 
+            updateDoc, 
+            deleteDoc, 
+            doc, 
+            getDoc, 
+            setDoc,
+            serverTimestamp,
+            query,
+            orderBy
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // Firebase configuration (same as your main site)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBPcW0xadVEP408fWyCVg4yD9UaOoFNpWI",
+            authDomain: "tech-buy-sahabi.firebaseapp.com",
+            databaseURL: "https://tech-buy-sahabi-default-rtdb.firebaseio.com",
+            projectId: "tech-buy-sahabi",
+            storageBucket: "tech-buy-sahabi.firebasestorage.app",
+            messagingSenderId: "667265277405",
+            appId: "1:667265277405:web:d0ff7ddf7af52dd681aa34"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        // DOM Elements
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const pageTitle = document.getElementById('page-title');
+        const previewBtn = document.getElementById('preview-btn');
+        const logoutBtn = document.getElementById('logout-btn');
+        const desktopLogoutBtn = document.getElementById('desktop-logout-btn');
+        const mobileLogoutBtn = document.getElementById('mobile-logout-btn');
+        
+        // Mobile menu elements
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileSidebar = document.getElementById('mobile-sidebar');
+        const closeMobileMenu = document.getElementById('close-mobile-menu');
+        const mobileSidebarOverlay = document.getElementById('mobile-sidebar-overlay');
+        
+        // Dashboard elements
+        const totalSlidesEl = document.getElementById('total-slides');
+        const totalFilesEl = document.getElementById('total-files');
+        const recentActivityEl = document.getElementById('recent-activity');
+        
+        // Slides management elements
+        const addSlideBtn = document.getElementById('add-slide-btn');
+        const slidesListEl = document.getElementById('slides-list');
+        const slideModal = document.getElementById('slide-modal');
+        const slideModalTitle = document.getElementById('slide-modal-title');
+        const slideForm = document.getElementById('slide-form');
+        const cancelSlideBtn = document.getElementById('cancel-slide-btn');
+        
+        // Files management elements
+        const addFileBtn = document.getElementById('add-file-btn');
+        const filesListEl = document.getElementById('files-list');
+        const fileModal = document.getElementById('file-modal');
+        const fileModalTitle = document.getElementById('file-modal-title');
+        const fileForm = document.getElementById('file-form');
+        const cancelFileBtn = document.getElementById('cancel-file-btn');
+        
+        // Ad management elements
+        const adSlot1El = document.getElementById('ad-slot-1');
+        const adSlot2El = document.getElementById('ad-slot-2');
+        const adSlot3El = document.getElementById('ad-slot-3');
+        const saveAdsBtn = document.getElementById('save-ads-btn');
+        
+        // Settings elements
+        const timerDurationEl = document.getElementById('timer-duration');
+        const saveSettingsBtn = document.getElementById('save-settings-btn');
+        
+        // Toast notification
+        const toast = document.getElementById('toast');
+        const toastMessage = document.getElementById('toast-message');
+
+        // Global variables
+        let slides = [];
+        let files = [];
+        let editingSlideId = null;
+        let editingFileId = null;
+
+        // Initialize the admin panel
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardData();
+            loadSlides();
+            loadFiles();
+            loadAdSettings();
+            loadGeneralSettings();
+            
+            // Set up event listeners
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            // Mobile menu
+            mobileMenuBtn.addEventListener('click', openMobileMenu);
+            closeMobileMenu.addEventListener('click', closeMobileMenuFunc);
+            mobileSidebarOverlay.addEventListener('click', closeMobileMenuFunc);
+            
+            // Tab navigation
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const tabId = btn.getAttribute('data-tab');
+                    
+                    // Update active tab
+                    tabBtns.forEach(b => b.classList.remove('active-tab'));
+                    btn.classList.add('active-tab');
+                    
+                    // Show corresponding content
+                    tabContents.forEach(content => content.classList.add('hidden'));
+                    document.getElementById(tabId).classList.remove('hidden');
+                    
+                    // Update page title
+                    pageTitle.textContent = btn.textContent.trim();
+                    
+                    // Close mobile menu after selecting a tab
+                    closeMobileMenuFunc();
+                });
+            });
+            
+            // Preview site
+            previewBtn.addEventListener('click', () => {
+                window.open(window.location.origin, '_blank');
+            });
+            
+            // Logout
+            logoutBtn.addEventListener('click', handleLogout);
+            desktopLogoutBtn.addEventListener('click', handleLogout);
+            mobileLogoutBtn.addEventListener('click', handleLogout);
+            
+            // Slide management
+            addSlideBtn.addEventListener('click', () => openSlideModal());
+            slideForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveSlide();
+            });
+            cancelSlideBtn.addEventListener('click', () => closeSlideModal());
+            
+            // File management
+            addFileBtn.addEventListener('click', () => openFileModal());
+            fileForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                saveFile();
+            });
+            cancelFileBtn.addEventListener('click', () => closeFileModal());
+            
+            // Ad management
+            saveAdsBtn.addEventListener('click', saveAdSettings);
+            
+            // Settings
+            saveSettingsBtn.addEventListener('click', saveGeneralSettings);
+        }
+
+        // Mobile menu functions
+        function openMobileMenu() {
+            mobileSidebar.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeMobileMenuFunc() {
+            mobileSidebar.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        // Dashboard functions
+        async function loadDashboardData() {
+            try {
+                // Load slides count
+                const slidesSnapshot = await getDocs(collection(db, "sliders"));
+                totalSlidesEl.textContent = slidesSnapshot.size;
+                
+                // Load files count
+                const filesSnapshot = await getDocs(collection(db, "files"));
+                totalFilesEl.textContent = filesSnapshot.size;
+                
+                // Load recent activity
+                await loadRecentActivity();
+            } catch (error) {
+                console.error("Error loading dashboard data:", error);
+                showToast("Error loading dashboard data");
+            }
+        }
+        
+        async function loadRecentActivity() {
+            try {
+                // Get recent slides
+                const slidesQuery = query(collection(db, "sliders"), orderBy("createdAt", "desc"));
+                const slidesSnapshot = await getDocs(slidesQuery);
+                
+                // Get recent files
+                const filesQuery = query(collection(db, "files"), orderBy("createdAt", "desc"));
+                const filesSnapshot = await getDocs(filesQuery);
+                
+                // Combine and sort activities
+                const activities = [];
+                
+                slidesSnapshot.docs.forEach(doc => {
+                    activities.push({
+                        type: 'slide',
+                        title: 'Slide added',
+                        time: doc.data().createdAt?.toDate() || new Date(),
+                        id: doc.id
+                    });
+                });
+                
+                filesSnapshot.docs.forEach(doc => {
+                    activities.push({
+                        type: 'file',
+                        title: `File added: ${doc.data().title}`,
+                        time: doc.data().createdAt?.toDate() || new Date(),
+                        id: doc.id
+                    });
+                });
+                
+                // Sort by time (newest first)
+                activities.sort((a, b) => b.time - a.time);
+                
+                // Display only the 5 most recent activities
+                const recentActivities = activities.slice(0, 5);
+                
+                // Render activities
+                recentActivityEl.innerHTML = recentActivities.map(activity => `
+                    <div class="flex items-start p-3 border border-gray-200 rounded-lg">
+                        <div class="mr-3 mt-1">
+                            <i class="fas fa-${activity.type === 'slide' ? 'images' : 'file-alt'} text-${activity.type === 'slide' ? 'blue' : 'green'}-500"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-medium text-sm lg:text-base">${activity.title}</p>
+                            <p class="text-xs lg:text-sm text-gray-500">${formatDate(activity.time)}</p>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error("Error loading recent activity:", error);
+                recentActivityEl.innerHTML = '<p class="text-gray-500">Error loading recent activity</p>';
+            }
+        }
+        
+        function formatDate(date) {
+            return new Date(date).toLocaleString();
+        }
+
+        // Slides management functions
+        async function loadSlides() {
+            try {
+                const slidesSnapshot = await getDocs(collection(db, "sliders"));
+                slides = slidesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // Sort by creation date (newest first)
+                slides.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+                
+                renderSlides();
+            } catch (error) {
+                console.error("Error loading slides:", error);
+                showToast("Error loading slides");
+            }
+        }
+        
+        function renderSlides() {
+            if (slides.length === 0) {
+                slidesListEl.innerHTML = '<p class="text-gray-500 text-center py-4">No slides added yet.</p>';
+                return;
+            }
+            
+            slidesListEl.innerHTML = slides.map(slide => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 lg:p-4 border border-gray-200 rounded-lg gap-2">
+                    <div class="flex items-center">
+                        <img src="${slide.imageUrl}" alt="Slide" class="w-12 h-8 lg:w-16 lg:h-10 object-cover rounded mr-3 lg:mr-4">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-sm lg:text-base truncate">${slide.linkUrl || 'No link'}</p>
+                            <p class="text-xs text-gray-500">Added: ${formatDate(slide.createdAt?.toDate() || new Date())}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2 self-end sm:self-auto">
+                        <button class="edit-slide-btn bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 lg:px-3 lg:py-1 rounded text-sm" data-id="${slide.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-slide-btn bg-red-500 hover:bg-red-600 text-white px-2 py-1 lg:px-3 lg:py-1 rounded text-sm" data-id="${slide.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-slide-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const slideId = e.currentTarget.getAttribute('data-id');
+                    editSlide(slideId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-slide-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const slideId = e.currentTarget.getAttribute('data-id');
+                    deleteSlide(slideId);
+                });
+            });
+        }
+        
+        function openSlideModal(slide = null) {
+            if (slide) {
+                slideModalTitle.textContent = 'Edit Slide';
+                document.getElementById('slide-id').value = slide.id;
+                document.getElementById('slide-image-url').value = slide.imageUrl;
+                document.getElementById('slide-link-url').value = slide.linkUrl || '';
+                editingSlideId = slide.id;
+            } else {
+                slideModalTitle.textContent = 'Add New Slide';
+                document.getElementById('slide-id').value = '';
+                document.getElementById('slide-image-url').value = '';
+                document.getElementById('slide-link-url').value = '';
+                editingSlideId = null;
+            }
+            
+            slideModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeSlideModal() {
+            slideModal.classList.add('hidden');
+            slideForm.reset();
+            editingSlideId = null;
+            document.body.style.overflow = '';
+        }
+        
+        async function saveSlide() {
+            const imageUrl = document.getElementById('slide-image-url').value;
+            const linkUrl = document.getElementById('slide-link-url').value;
+            
+            if (!imageUrl) {
+                showToast("Please provide an image URL");
+                return;
+            }
+            
+            try {
+                const slideData = {
+                    imageUrl: imageUrl,
+                    linkUrl: linkUrl || null,
+                    createdAt: serverTimestamp()
+                };
+                
+                if (editingSlideId) {
+                    // Update existing slide
+                    const slideRef = doc(db, "sliders", editingSlideId);
+                    await updateDoc(slideRef, slideData);
+                    showToast("Slide updated successfully");
+                } else {
+                    // Add new slide
+                    await addDoc(collection(db, "sliders"), slideData);
+                    showToast("Slide added successfully");
+                }
+                
+                closeSlideModal();
+                loadSlides();
+                loadDashboardData(); // Refresh dashboard
+            } catch (error) {
+                console.error("Error saving slide:", error);
+                showToast("Error saving slide");
+            }
+        }
+        
+        function editSlide(slideId) {
+            const slide = slides.find(s => s.id === slideId);
+            if (slide) {
+                openSlideModal(slide);
+            }
+        }
+        
+        async function deleteSlide(slideId) {
+            if (!confirm("Are you sure you want to delete this slide?")) {
+                return;
+            }
+            
+            try {
+                await deleteDoc(doc(db, "sliders", slideId));
+                showToast("Slide deleted successfully");
+                loadSlides();
+                loadDashboardData(); // Refresh dashboard
+            } catch (error) {
+                console.error("Error deleting slide:", error);
+                showToast("Error deleting slide");
+            }
+        }
+
+        // Files management functions
+        async function loadFiles() {
+            try {
+                const filesSnapshot = await getDocs(collection(db, "files"));
+                files = filesSnapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+                
+                // Sort by creation date (newest first)
+                files.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+                
+                renderFiles();
+            } catch (error) {
+                console.error("Error loading files:", error);
+                showToast("Error loading files");
+            }
+        }
+        
+        function renderFiles() {
+            if (files.length === 0) {
+                filesListEl.innerHTML = '<p class="text-gray-500 text-center py-4">No files added yet.</p>';
+                return;
+            }
+            
+            filesListEl.innerHTML = files.map(file => `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between p-3 lg:p-4 border border-gray-200 rounded-lg gap-2">
+                    <div class="flex items-center flex-1 min-w-0">
+                        <img src="${file.thumbnailUrl}" alt="${file.title}" class="w-12 h-9 lg:w-16 lg:h-12 object-cover rounded mr-3 lg:mr-4">
+                        <div class="flex-1 min-w-0">
+                            <p class="font-medium text-sm lg:text-base truncate">${file.title}</p>
+                            <p class="text-xs text-gray-500">Category: ${file.category || 'General'} | Required Ads: ${file.requiredAds || 10}</p>
+                        </div>
+                    </div>
+                    <div class="flex space-x-2 self-end sm:self-auto">
+                        <button class="edit-file-btn bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 lg:px-3 lg:py-1 rounded text-sm" data-id="${file.id}">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="delete-file-btn bg-red-500 hover:bg-red-600 text-white px-2 py-1 lg:px-3 lg:py-1 rounded text-sm" data-id="${file.id}">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            // Add event listeners to edit and delete buttons
+            document.querySelectorAll('.edit-file-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const fileId = e.currentTarget.getAttribute('data-id');
+                    editFile(fileId);
+                });
+            });
+            
+            document.querySelectorAll('.delete-file-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const fileId = e.currentTarget.getAttribute('data-id');
+                    deleteFile(fileId);
+                });
+            });
+        }
+        
+        function openFileModal(file = null) {
+            if (file) {
+                fileModalTitle.textContent = 'Edit File';
+                document.getElementById('file-id').value = file.id;
+                document.getElementById('file-title').value = file.title;
+                document.getElementById('file-category').value = file.category || '';
+                document.getElementById('file-description').value = file.description || '';
+                document.getElementById('file-thumbnail').value = file.thumbnailUrl || '';
+                document.getElementById('file-download-url').value = file.downloadUrl || '';
+                document.getElementById('file-required-ads').value = file.requiredAds || 10;
+                editingFileId = file.id;
+            } else {
+                fileModalTitle.textContent = 'Add New File';
+                document.getElementById('file-id').value = '';
+                document.getElementById('file-title').value = '';
+                document.getElementById('file-category').value = '';
+                document.getElementById('file-description').value = '';
+                document.getElementById('file-thumbnail').value = '';
+                document.getElementById('file-download-url').value = '';
+                document.getElementById('file-required-ads').value = 10;
+                editingFileId = null;
+            }
+            
+            fileModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeFileModal() {
+            fileModal.classList.add('hidden');
+            fileForm.reset();
+            editingFileId = null;
+            document.body.style.overflow = '';
+        }
+        
+        async function saveFile() {
+            const title = document.getElementById('file-title').value;
+            const category = document.getElementById('file-category').value;
+            const description = document.getElementById('file-description').value;
+            const thumbnailUrl = document.getElementById('file-thumbnail').value;
+            const downloadUrl = document.getElementById('file-download-url').value;
+            const requiredAds = parseInt(document.getElementById('file-required-ads').value) || 10;
+            
+            if (!title || !category || !description || !thumbnailUrl || !downloadUrl) {
+                showToast("Please fill in all required fields");
+                return;
+            }
+            
+            try {
+                const fileData = {
+                    title: title,
+                    category: category,
+                    description: description,
+                    thumbnailUrl: thumbnailUrl,
+                    downloadUrl: downloadUrl,
+                    requiredAds: requiredAds,
+                    createdAt: serverTimestamp()
+                };
+                
+                if (editingFileId) {
+                    // Update existing file
+                    const fileRef = doc(db, "files", editingFileId);
+                    await updateDoc(fileRef, fileData);
+                    showToast("File updated successfully");
+                } else {
+                    // Add new file
+                    await addDoc(collection(db, "files"), fileData);
+                    showToast("File added successfully");
+                }
+                
+                closeFileModal();
+                loadFiles();
+                loadDashboardData(); // Refresh dashboard
+            } catch (error) {
+                console.error("Error saving file:", error);
+                showToast("Error saving file");
+            }
+        }
+        
+        function editFile(fileId) {
+            const file = files.find(f => f.id === fileId);
+            if (file) {
+                openFileModal(file);
+            }
+        }
+        
+        async function deleteFile(fileId) {
+            if (!confirm("Are you sure you want to delete this file?")) {
+                return;
+            }
+            
+            try {
+                await deleteDoc(doc(db, "files", fileId));
+                showToast("File deleted successfully");
+                loadFiles();
+                loadDashboardData(); // Refresh dashboard
+            } catch (error) {
+                console.error("Error deleting file:", error);
+                showToast("Error deleting file");
+            }
+        }
+
+        // Ad management functions
+        async function loadAdSettings() {
+            try {
+                const docRef = doc(db, "settings", "ads");
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    const adData = docSnap.data();
+                    adSlot1El.value = adData.adSlot1 || '';
+                    adSlot2El.value = adData.adSlot2 || '';
+                    adSlot3El.value = adData.adSlot3 || '';
+                }
+            } catch (error) {
+                console.error("Error loading ad settings:", error);
+            }
+        }
+        
+        async function saveAdSettings() {
+            try {
+                const adData = {
+                    adSlot1: adSlot1El.value,
+                    adSlot2: adSlot2El.value,
+                    adSlot3: adSlot3El.value
+                };
+                
+                await setDoc(doc(db, "settings", "ads"), adData);
+                showToast("Ad settings saved successfully");
+            } catch (error) {
+                console.error("Error saving ad settings:", error);
+                showToast("Error saving ad settings");
+            }
+        }
+
+        // Settings functions
+        async function loadGeneralSettings() {
+            try {
+                const docRef = doc(db, "settings", "general");
+                const docSnap = await getDoc(docRef);
+                
+                if (docSnap.exists()) {
+                    const settings = docSnap.data();
+                    timerDurationEl.value = settings.timerDuration || 10;
+                }
+            } catch (error) {
+                console.error("Error loading general settings:", error);
+            }
+        }
+        
+        async function saveGeneralSettings() {
+            try {
+                const settings = {
+                    timerDuration: parseInt(timerDurationEl.value) || 10
+                };
+                
+                await setDoc(doc(db, "settings", "general"), settings);
+                showToast("Settings saved successfully");
+            } catch (error) {
+                console.error("Error saving settings:", error);
+                showToast("Error saving settings");
+            }
+        }
+
+        // Logout function
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                // In a real app, you would clear authentication tokens
+                window.location.href = 'login.html'; // Redirect to login page
+            }
+        }
+
+        // Utility functions
+        function showToast(message) {
+            toastMessage.textContent = message;
+            toast.classList.remove('opacity-0', 'translate-y-10');
+            
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-10');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
